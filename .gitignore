@@ -21,6 +21,10 @@ pnpm-debug.log*
 .env
 .env.*
 !.env.example
+openclaw-stack/ts-state/
+openclaw-stack/certs/
+openclaw-stack/openclaw-data/
+openclaw-stack/workspace/
 
 # OS / editor
 .DS_Store

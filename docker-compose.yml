@@ -1,0 +1,61 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_AUTH_PROVIDER: ${AUTH_PROVIDER:-google}
+        VITE_AZURE_TENANT_ID: ${AZURE_TENANT_ID:-}
+        VITE_AZURE_CLIENT_ID: ${AZURE_CLIENT_ID:-}
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+        VITE_GOOGLE_ADMIN_EMAILS: ${GOOGLE_ADMIN_EMAILS:-}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      PORT: "3001"
+      AUTH_PROVIDER: ${AUTH_PROVIDER:-google}
+      AZURE_TENANT_ID: ${AZURE_TENANT_ID:-}
+      AZURE_CLIENT_ID: ${AZURE_CLIENT_ID:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_ALLOWED_EMAILS: ${GOOGLE_ALLOWED_EMAILS:-}
+      GOOGLE_ADMIN_EMAILS: ${GOOGLE_ADMIN_EMAILS:-}
+      CACHE_FILE: /data/cache.json
+      DATABASE_URL: postgres://${POSTGRES_USER:-nordic}:${POSTGRES_PASSWORD:-localdevpassword}@database:5432/${POSTGRES_DB:-nordic_analytics}
+      API_FOOTBALL_KEY: ${API_FOOTBALL_KEY:-}
+      SPORTMONKS_API_TOKEN: ${SPORTMONKS_API_TOKEN:-}
+      ODDS_API_KEY: ${ODDS_API_KEY:-}
+    volumes:
+      - backend-cache:/data
+    expose:
+      - "3001"
+    restart: unless-stopped
+
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nordic_analytics}
+      POSTGRES_USER: ${POSTGRES_USER:-nordic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdevpassword}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  backend-cache:
+  postgres-data:

@@ -3,6 +3,8 @@ import { authConfig } from "../authConfig";
 type JwtPayload = {
   roles?: unknown;
   role?: unknown;
+  email?: unknown;
+  preferred_username?: unknown;
 };
 
 function decodeBase64Url(value: string): string | null {
@@ -41,6 +43,10 @@ export function getTokenRoles(): string[] {
   if (!token) return [];
 
   const payload = parseTokenPayload(token);
+  if (authConfig.provider === "google") {
+    const email = String(payload?.email ?? "").toLowerCase();
+    return ["AppUser", ...(authConfig.googleAdminEmails.includes(email) ? ["Admin"] : [])];
+  }
   const rawRoles = payload?.roles ?? payload?.role ?? [];
   return Array.isArray(rawRoles) ? rawRoles.map(String) : [String(rawRoles)];
 }
@@ -54,6 +60,10 @@ export function hasRole(role: string): boolean {
  * Uses the implicit flow to return id_token + access_token in the URL fragment.
  */
 export function redirectToLogin(): void {
+  if (authConfig.provider !== "entra") {
+    window.location.href = "/login";
+    return;
+  }
   // Generate a random state and nonce to protect against CSRF / replay attacks.
   const state = crypto.randomUUID();
   const nonce = crypto.randomUUID();
@@ -110,6 +120,11 @@ export function handleAuthCallback(): boolean {
 export function logout(): void {
   sessionStorage.removeItem("access_token");
   sessionStorage.removeItem("id_token");
+
+  if (authConfig.provider === "google") {
+    window.location.href = "/login";
+    return;
+  }
 
   const params = new URLSearchParams({
     post_logout_redirect_uri: authConfig.logoutRedirectUri,

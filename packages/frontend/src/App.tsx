@@ -32,6 +32,7 @@ import { MatchFilters } from "./components/MatchFilters";
 import type { MatchFilterState } from "./components/MatchFilters";
 import { LogoutButton } from "./components/LogoutButton";
 import { AdminMemoryPanel } from "./components/AdminMemoryPanel";
+import { TeamAnalyticsPanel } from "./components/TeamAnalyticsPanel";
 import { useBetslips } from "./hooks/useBetslips";
 import { usePinned } from "./hooks/usePinned";
 import { hasRole } from "./auth/authService";
@@ -733,12 +734,14 @@ export function App() {
       <Tabs value={tab} onChange={(_e, v) => setTab(v)} sx={{ mb: 2 }}>
         <Tab label="Today" />
         <Tab label="Pinned" />
+        <Tab label="Team Analytics" />
         {isAdmin && <Tab label="Admin Memory" />}
       </Tabs>
 
-      {isAdmin && tab === 2 && <AdminMemoryPanel />}
+      {tab === 2 && <TeamAnalyticsPanel />}
+      {isAdmin && tab === 3 && <AdminMemoryPanel />}
 
-      <Paper sx={{ p: 2, mb: 2, borderRadius: 3, border: "1px solid #d8e1e8" }}>
+      {tab !== 2 && tab !== 3 && <Paper sx={{ p: 2, mb: 2, borderRadius: 3, border: "1px solid #d8e1e8" }}>
         <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "stretch", md: "center" }}>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ flex: 1 }}>
             <Select
@@ -773,9 +776,9 @@ export function App() {
             variant="outlined"
           />
         </Stack>
-      </Paper>
+      </Paper>}
 
-      {tab !== 2 && filteredMatches.map((row) => (
+      {tab !== 2 && tab !== 3 && filteredMatches.map((row) => (
         <MatchRow
           key={row.matchKey}
           row={row}
