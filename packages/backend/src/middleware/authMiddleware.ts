@@ -4,7 +4,7 @@ import jwksClient from "jwks-rsa";
 import { AUTH_CONFIG } from "../config/auth";
 
 const client = jwksClient({
-  jwksUri: `https://login.microsoftonline.com/${AUTH_CONFIG.tenantId}/discovery/v2.0/keys`,
+  jwksUri: AUTH_CONFIG.jwksUri,
   cache: true,
   cacheMaxEntries: 5,
   cacheMaxAge: 600000, // 10 min
@@ -60,8 +60,20 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
       }
 
       const payload = decoded as JwtPayload;
-      const rawRoles = payload["roles"] ?? payload["role"] ?? [];
-      const roles: string[] = Array.isArray(rawRoles) ? rawRoles : [String(rawRoles)];
+      const email = String(payload["preferred_username"] ?? payload["email"] ?? "").toLowerCase();
+      let rawRoles = payload["roles"] ?? payload["role"] ?? [];
+      if (AUTH_CONFIG.provider === "google") {
+        if (payload["email_verified"] !== true || !AUTH_CONFIG.allowedGoogleEmails.includes(email)) {
+          res.status(403).json({ error: "Google account is not authorized" });
+          return;
+        }
+        rawRoles = ["AppUser"];
+        if (AUTH_CONFIG.adminGoogleEmails.includes(email)) {
+          rawRoles.push("Admin");
+        }
+      }
+
+      const roles: string[] = Array.isArray(rawRoles) ? rawRoles.map(String) : [String(rawRoles)];
 
       if (!hasRequiredRole(roles, "AppUser")) {
         res.status(403).json({ error: "Missing required role: AppUser" });
@@ -71,7 +83,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
       req.user = {
         sub: payload.sub ?? "",
         name: payload["name"] as string | undefined,
-        email: (payload["preferred_username"] ?? payload["email"]) as string | undefined,
+        email: email || undefined,
         roles,
       };
 

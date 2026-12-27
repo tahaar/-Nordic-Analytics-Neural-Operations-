@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="920" viewBox="0 0 1440 920" role="img" aria-labelledby="title desc">
+  <title id="title">Nordic Analytics and OpenClaw security architecture</title>
+  <desc id="desc">The local application stack is isolated from the OpenClaw tailnet stack. The bot uses a dedicated host-backed Git workspace and does not have Docker write access.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#111e2a"/>
+      <stop offset="1" stop-color="#081018"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" x2="1">
+      <stop offset="0" stop-color="#123955"/>
+      <stop offset="1" stop-color="#1b526b"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" x2="1">
+      <stop offset="0" stop-color="#173f39"/>
+      <stop offset="1" stop-color="#1c5745"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity=".28"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1L11 6 1 11" fill="none" stroke="#80b8d5" stroke-width="2"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1L11 6 1 11" fill="none" stroke="#7ad6a4" stroke-width="2"/>
+    </marker>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#e7f0f5}
+      .title{font-size:30px;font-weight:700;letter-spacing:.2px}
+      .sub{font-size:14px;fill:#a8bdca}
+      .section{font-size:18px;font-weight:700}
+      .label{font-size:15px;font-weight:650}
+      .small{font-size:12px;fill:#b8cbd5}
+      .tiny{font-size:11px;fill:#a8bdca}
+      .panel{fill:#101d28;stroke:#385263;stroke-width:1.5}
+      .box{stroke:#5f8498;stroke-width:1.4;filter:url(#shadow)}
+      .line{fill:none;stroke:#80b8d5;stroke-width:2.5;marker-end:url(#arrow)}
+      .lineGreen{fill:none;stroke:#7ad6a4;stroke-width:2.5;marker-end:url(#arrowGreen)}
+      .dash{fill:none;stroke:#f3bd72;stroke-width:2;stroke-dasharray:8 7}
+    </style>
+  </defs>
+  <rect width="1440" height="920" fill="url(#bg)"/>
+  <text x="54" y="58" class="title">Nordic Analytics · turvallisuusarkkitehtuuri</text>
+  <text x="56" y="86" class="sub">Paikallinen sovellus ja OpenClaw ovat erillisissä Compose-pinoissa. Kaavio kuvaa nykyistä konfiguraatiota.</text>
+
+  <!-- Local app boundary -->
+  <rect x="48" y="122" width="590" height="430" rx="20" class="panel"/>
+  <text x="76" y="158" class="section">A. Paikallinen sovellus · docker-compose.yml</text>
+  <text x="76" y="180" class="small">Host ingress: vain 127.0.0.1:8080 · PostgreSQL-porttia ei julkaista</text>
+
+  <rect x="82" y="220" width="150" height="100" rx="14" fill="url(#blue)" class="box"/>
+  <text x="157" y="253" text-anchor="middle" class="label">React + Nginx</text>
+  <text x="157" y="276" text-anchor="middle" class="small">localhost only</text>
+  <text x="157" y="298" text-anchor="middle" class="tiny">/api -> backend</text>
+
+  <rect x="270" y="220" width="160" height="100" rx="14" fill="url(#blue)" class="box"/>
+  <text x="350" y="253" text-anchor="middle" class="label">Express backend</text>
+  <text x="350" y="276" text-anchor="middle" class="small">Auth + analytics API</text>
+  <text x="350" y="298" text-anchor="middle" class="tiny">API keys in backend env</text>
+
+  <rect x="468" y="220" width="132" height="100" rx="14" fill="url(#blue)" class="box"/>
+  <text x="534" y="253" text-anchor="middle" class="label">PostgreSQL</text>
+  <text x="534" y="276" text-anchor="middle" class="small">internal network</text>
+  <text x="534" y="298" text-anchor="middle" class="tiny">persistent volume</text>
+
+  <path d="M232 270H263" class="line"/>
+  <path d="M430 270H461" class="line"/>
+  <rect x="86" y="376" width="510" height="132" rx="14" fill="#121f2b" stroke="#314958"/>
+  <text x="110" y="408" class="label">Analytics data</text>
+  <text x="110" y="434" class="small">Team/player profiles · availability · form · last 10 matches</text>
+  <text x="110" y="458" class="small">Demo seed is an explicit Admin action; live provider ingestion is not implemented yet.</text>
+  <text x="110" y="484" class="tiny">No frontend API secrets · provider keys stay backend-side</text>
+
+  <!-- Tailnet stack boundary -->
+  <rect x="676" y="122" width="716" height="610" rx="20" class="panel"/>
+  <text x="704" y="158" class="section">B. OpenClaw stack · openclaw-stack/</text>
+  <text x="704" y="180" class="small">Ei julkaistuja host-portteja · sisääntulo Tailscalen kautta</text>
+
+  <rect x="714" y="220" width="144" height="82" rx="14" fill="url(#green)" class="box"/>
+  <text x="786" y="251" text-anchor="middle" class="label">Tailnet device</text>
+  <text x="786" y="275" text-anchor="middle" class="small">ACL-controlled</text>
+
+  <rect x="894" y="220" width="148" height="82" rx="14" fill="url(#green)" class="box"/>
+  <text x="968" y="251" text-anchor="middle" class="label">Tailscale node</text>
+  <text x="968" y="275" text-anchor="middle" class="small">HTTPS endpoint</text>
+
+  <rect x="1080" y="220" width="134" height="82" rx="14" fill="url(#blue)" class="box"/>
+  <text x="1147" y="251" text-anchor="middle" class="label">Traefik</text>
+  <text x="1147" y="275" text-anchor="middle" class="small">TLS + routes</text>
+
+  <path d="M858 261H887" class="lineGreen"/>
+  <path d="M1042 261H1073" class="lineGreen"/>
+
+  <rect x="1023" y="348" width="170" height="92" rx="14" fill="url(#green)" class="box"/>
+  <text x="1108" y="381" text-anchor="middle" class="label">OpenClaw bot</text>
+  <text x="1108" y="405" text-anchor="middle" class="small">GitHub token + tools</text>
+  <text x="1108" y="425" text-anchor="middle" class="tiny">no Docker socket</text>
+
+  <rect x="1215" y="348" width="146" height="92" rx="14" fill="url(#blue)" class="box"/>
+  <text x="1288" y="381" text-anchor="middle" class="label">React panel</text>
+  <text x="1288" y="405" text-anchor="middle" class="small">container status</text>
+  <text x="1288" y="425" text-anchor="middle" class="tiny">read-only via proxy</text>
+
+  <path d="M1147 302V330H1108V340" class="line"/>
+  <path d="M1160 302V326H1288V340" class="line"/>
+
+  <rect x="838" y="482" width="236" height="104" rx="14" fill="#3b2e1b" stroke="#ab8148" class="box"/>
+  <text x="956" y="514" text-anchor="middle" class="label">Docker Socket Proxy</text>
+  <text x="956" y="538" text-anchor="middle" class="small">docker-api · internal network</text>
+  <text x="956" y="562" text-anchor="middle" class="tiny">POST=0 · panel + Traefik only</text>
+
+  <path d="M1288 440V462H1072" class="line"/>
+  <path d="M1147 302V462H1074" class="line"/>
+  <text x="1092" y="475" class="tiny">read-only Docker API, isolated from bot</text>
+
+  <rect x="1100" y="500" width="246" height="86" rx="14" fill="#15242f" stroke="#6b8491" class="box"/>
+  <text x="1223" y="531" text-anchor="middle" class="label">Host-backed workspace</text>
+  <text x="1223" y="554" text-anchor="middle" class="small">openclaw-stack/workspace/repo</text>
+  <text x="1223" y="574" text-anchor="middle" class="tiny">Git clone; main checkout not mounted</text>
+  <path d="M1108 440V486H1223V492" class="lineGreen"/>
+  <path d="M1194 390H1207" class="lineGreen"/>
+  <text x="1197" y="374" class="tiny">fixed status GET</text>
+
+  <rect x="714" y="622" width="632" height="76" rx="14" fill="#121f2b" stroke="#314958"/>
+  <text x="738" y="652" class="label">GitHub · host CLI only</text>
+  <text x="738" y="676" class="small">Host clones repo → bot edits isolated workspace → operator reviews and publishes</text>
+  <path d="M1108 440V606H960V614" class="lineGreen"/>
+
+  <!-- Explicit isolation boundary -->
+  <path d="M654 118V744" class="dash"/>
+  <rect x="50" y="592" width="588" height="130" rx="18" fill="#211c17" stroke="#886b3c" stroke-width="1.5"/>
+  <text x="78" y="628" class="label" fill="#ffd38e">TÄRKEÄ RAJA</text>
+  <text x="78" y="656" class="small">OpenClaw voi muokata hostilla olevan workspace-kopion tiedostoja.</text>
+  <text x="78" y="680" class="small">Se ei näe päärepon checkoutia eikä voi ajaa hostin Dockeria.</text>
+  <text x="78" y="704" class="tiny">Sovelluskontit käynnistää operaattori tai eristetty CI/VM.</text>
+
+  <text x="54" y="794" class="small">Nykytila: Tailscale ei käynnisty automaattisesti. Käyttö edellyttää tailnet ACL:ia ja Traefik Basic Authia.</text>
+  <text x="54" y="824" class="tiny">OpenClaw ja sen työkalut käsitellään epäluotettavana koodina. Älä liitä host-socketia, salaisuuksia tai root-polkuja botin konttiin.</text>
+</svg>
